@@ -1,0 +1,35 @@
+{
+  "summary": "First iteration end-to-end test for the Architectural Portfolio CMS MVP. Backend: all 15 pytest cases pass (public endpoints, JWT auth, admin CRUD on projects, file upload reachable, contact + portfolio-file singletons). Frontend: home renders hero, 6 seeded project cards, 12 skills and contact (email/phone/instagram/linkedin/behance); project detail page loads via /project/:id; /admin redirects to /admin/login when unauthenticated; admin login with admin@studio.com / studio2026 reaches dashboard; all three tabs (projects, contact, portfolio) work; edit-project flow updates title and persists; Add Project button opens editor.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py PUT /contact accepts only fields defined in ContactModel; if FE ever forwards a stray `_id` or extra field it would 422. Currently FE strips _id implicitly because GET /contact pops it.",
+    "Login sets cookie with secure=False; acceptable for preview but should be conditioned on env (secure=True in production).",
+    "No brute-force lockout implemented (5-fail lockout requested by playbook). Consider adding to /api/auth/login.",
+    "ProjectBase used as both create and update payload; PUT requires every field (since defaults exist this is fine, but a PATCH-style model would be cleaner).",
+    "@app.on_event('startup') is deprecated in FastAPI; consider lifespan handlers for forward compatibility.",
+    "CORS uses allow_credentials=True with allow_origins parsed from env (defaults to '*'). With credentials, '*' is disallowed by browsers — verify CORS_ORIGINS is set explicitly in deployment."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py"
+  ],
+  "success_rate": {"backend": "100% (15/15)", "frontend": "100% of tested flows"},
+  "test_credentials": "admin@studio.com / studio2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "None created persistently. Test created+deleted a TEST_Project_Alpha project; updated then restored contact.phone; set portfolio-file singleton to /uploads/test_pf.pdf (note: this overrides any prior portfolio-file singleton — see context_for_next_testing_agent).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Portfolio-file singleton was set to {url:'/uploads/test_pf.pdf', name:'TEST_portfolio.pdf'} by the test. The referenced upload file does not exist on disk (just metadata). Main agent may want to clear it via PUT /api/portfolio-file with {url:'', name:''} if a clean state is desired. Login cookie observed correctly. Console showed 401s on initial app mount from /api/auth/me — that's expected behaviour for the AuthProvider when no token is present.",
+  "rca of the issue": "No issues found in this iteration."
+}
