@@ -1,0 +1,38 @@
+{
+  "summary": "Iteration 6 (runtime). Executed pytest (18/18 passed) and Playwright runtime suite (13/13 steps passed) covering per-image gallery captions feature end-to-end. Backend: gallery normalization (legacy strings + objects), POST/PUT/GET persistence, caption set/clear, and cleanup all verified. Frontend: admin caption edit persists across editor reopen, public ProjectDetail renders gallery-caption-0 with '01' index prefix and the expected text, no extra caption elements for images without captions, full Add/Delete project flow (verified appearance in /projects-section and removal afterwards), contact phone update propagates to data-testid='contact-phone' on Home and was restored. Caption on first seeded project was reverted to empty string at the end. No real console errors (only one benign React warning about empty src attribute).",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ProjectDetail gallery caption", "issues": ["Caption text is rendered with no separator between numeric index and caption (e.g., '01View from the eastern terrace'). Likely needs whitespace/margin between the index span and caption text for readability."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Cosmetic) Add visible spacing between the numeric index prefix ('01') and the caption text in ProjectDetail gallery caption element.",
+    "(Minor) Investigate the React console warning 'An empty string was passed to the src attribute' on some page (likely an <img src=\"\"/> when photo_url or hero_image is empty). Render the <img> conditionally instead of passing an empty string to src."
+  ],
+  "critical_code_review_comments": [
+    "_norm_gallery correctly handles both legacy strings and dict items with default caption ''; field_validator(mode='before') wires it to ProjectBase; _serialize_project also normalizes on read — defensive double normalization is fine.",
+    "ProjectEditor.jsx uses controlled inputs keyed by index for gallery-caption-input-{i}; matches the public ProjectDetail rendering which only emits gallery-caption-{i} when caption is truthy — behavior verified at runtime.",
+    "Backend test class TestGalleryCaptions absorbed test_contact_photo_url_roundtrip due to a search/replace move (cosmetic only; the test still runs and passes). Consider relocating it back into TestSingletons in a future cleanup.",
+    "Empty-string <img src=\"\"> warning observed in console — non-blocking but should be guarded (render only when URL truthy)."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py (added TestGalleryCaptions class with normalization, mixed-payload POST, PUT caption set/clear, persistence verification, and cleanup)"
+  ],
+  "success_rate": {"backend": "100% (18/18)", "frontend": "100% (13/13 steps)"},
+  "test_credentials": "admin@studio.com / studio2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Created and DELETED transient test project 'Test Caption Project' (id was 6a3c291f4666a37eeda09953). Created and DELETED 'TEST_GalleryCaption' in pytest. Caption on first seeded project (id=6a3be74d5ada4ef57d6961e2) was set to 'View from the eastern terrace' and then reverted to '' at end-of-run. Phone field restored to original value '+39 02 4815 0322'.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Feature is fully working at runtime. Only cosmetic items remain: (1) add a visible separator/space between the numeric index and caption in ProjectDetail gallery (currently renders '01View from the eastern terrace' concatenated); (2) guard <img src> against empty string to suppress the React console warning. Backend tests (18) and Playwright suite both pass and can be re-run as regression. backend_test.py is the canonical regression file at /app/backend/tests/backend_test.py.",
+  "rca of the issue": "N/A — no functional bugs found. Per-image gallery caption feature works end-to-end: legacy string galleries auto-normalize to {url, caption:''}; admin can edit captions per image and they persist across editor reopen; public page conditionally renders captions only when truthy; numeric index prefix is present. Cleanup performed: caption reverted, test project deleted, phone restored."
+}

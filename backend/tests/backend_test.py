@@ -205,6 +205,72 @@ class TestSingletons:
         assert g["url"] == "/uploads/test_pf.pdf"
         assert g["name"] == "TEST_portfolio.pdf"
 
+# ---------------- Gallery Captions ----------------
+class TestGalleryCaptions:
+    """Per-image gallery caption tests."""
+
+    def test_all_seeded_projects_normalized(self, s):
+        r = s.get(f"{API}/projects")
+        assert r.status_code == 200
+        for proj in r.json():
+            assert isinstance(proj["gallery"], list)
+            for item in proj["gallery"]:
+                assert isinstance(item, dict)
+                assert "url" in item and "caption" in item
+                assert isinstance(item["caption"], str)
+
+    def test_create_with_mixed_gallery(self, auth_headers):
+        """POST with mixed legacy-string and object gallery normalizes correctly."""
+        payload = {
+            "title": "TEST_GalleryCaption",
+            "category": "Test",
+            "gallery": [
+                "/uploads/leg.jpg",
+                {"url": "/uploads/obj.jpg", "caption": "Concrete detail"},
+            ],
+        }
+        r = requests.post(f"{API}/projects", json=payload, headers=auth_headers)
+        assert r.status_code == 200, r.text
+        created = r.json()
+        pid = created["id"]
+        try:
+            gal = created["gallery"]
+            assert len(gal) == 2
+            assert gal[0] == {"url": "/uploads/leg.jpg", "caption": ""}
+            assert gal[1] == {"url": "/uploads/obj.jpg", "caption": "Concrete detail"}
+
+            # Persistence via GET
+            g = requests.get(f"{API}/projects/{pid}").json()
+            assert g["gallery"][0] == {"url": "/uploads/leg.jpg", "caption": ""}
+            assert g["gallery"][1] == {"url": "/uploads/obj.jpg", "caption": "Concrete detail"}
+
+            # PUT to set and update captions
+            upd = {**payload, "gallery": [
+                {"url": "/uploads/leg.jpg", "caption": "Legacy now captioned"},
+                {"url": "/uploads/obj.jpg", "caption": "Updated caption"},
+            ]}
+            u = requests.put(f"{API}/projects/{pid}", json=upd, headers=auth_headers)
+            assert u.status_code == 200
+            g2 = requests.get(f"{API}/projects/{pid}").json()
+            assert g2["gallery"][0]["caption"] == "Legacy now captioned"
+            assert g2["gallery"][1]["caption"] == "Updated caption"
+
+            # Clear one caption (set to '')
+            upd2 = {**upd, "gallery": [
+                {"url": "/uploads/leg.jpg", "caption": ""},
+                {"url": "/uploads/obj.jpg", "caption": "Updated caption"},
+            ]}
+            u2 = requests.put(f"{API}/projects/{pid}", json=upd2, headers=auth_headers)
+            assert u2.status_code == 200
+            g3 = requests.get(f"{API}/projects/{pid}").json()
+            assert g3["gallery"][0]["caption"] == ""
+            assert g3["gallery"][1]["caption"] == "Updated caption"
+        finally:
+            # Cleanup
+            requests.delete(f"{API}/projects/{pid}", headers=auth_headers)
+            assert requests.get(f"{API}/projects/{pid}").status_code == 404
+
+
     def test_contact_photo_url_roundtrip(self, auth_headers, s):
         """PUT /api/contact with photo_url persists and is returned by GET."""
         current = s.get(f"{API}/contact").json()
