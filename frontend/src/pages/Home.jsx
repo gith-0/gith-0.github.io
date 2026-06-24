@@ -156,6 +156,86 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ABOUT — the architect */}
+      <section
+        id="about"
+        data-testid="about-section"
+        className="px-6 md:px-12 lg:px-24 py-24 md:py-40 border-t border-[#E5E5E0]"
+      >
+        <div className="grid grid-cols-12 gap-8 md:gap-16 items-center">
+          {/* portrait */}
+          <div className="col-span-12 md:col-span-5">
+            <div
+              data-testid="about-photo"
+              className="relative aspect-[4/5] overflow-hidden bg-[#EAEAE6]"
+            >
+              {contact?.photo_url ? (
+                <img
+                  src={resolveUrl(contact.photo_url)}
+                  alt={contact?.architect_name || "Architect portrait"}
+                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.16,1,0.3,1)] hover:scale-[1.03]"
+                />
+              ) : (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <span className="font-display italic text-[11rem] leading-none text-[#161615]/12 select-none">
+                    {(contact?.architect_name || "AM")
+                      .split(" ")
+                      .map((w) => w[0])
+                      .slice(0, 2)
+                      .join("")}
+                  </span>
+                </div>
+              )}
+              <div className="absolute inset-0 ring-1 ring-inset ring-black/5 pointer-events-none" />
+            </div>
+            <div className="mt-4 flex items-baseline justify-between text-[10px] uppercase tracking-[0.28em] text-[#5C5C58]">
+              <span>↳ Portrait</span>
+              <span>{contact?.architect_name?.split(" ").pop()}, MMXXVI</span>
+            </div>
+          </div>
+
+          {/* text */}
+          <div className="col-span-12 md:col-span-6 md:col-start-7">
+            <p className="text-xs uppercase tracking-[0.25em] text-[#5C5C58] mb-6">
+              About — Studio Principal
+            </p>
+            <h2 className="font-display text-4xl md:text-5xl lg:text-6xl leading-[1] tracking-tight">
+              <span className="block">{contact?.architect_name?.split(" ")[0] || "Alessandro"}</span>
+              <span className="block italic text-[#8A8A85]">
+                {contact?.architect_name?.split(" ").slice(1).join(" ") || "Moretti"}
+              </span>
+            </h2>
+            <p className="mt-4 text-xs uppercase tracking-[0.25em] text-[#5C5C58]">
+              {contact?.title || "Architect & Spatial Designer"}
+            </p>
+
+            <div className="mt-10 space-y-5 text-base md:text-lg text-[#3B3B38] font-light leading-relaxed max-w-xl">
+              <p>
+                {contact?.intro ||
+                  "Crafting spaces of quiet precision — where light, material, and form converge into architecture that endures beyond style."}
+              </p>
+              <p>
+                The studio works internationally on residential, cultural and civic commissions,
+                always returning to the same question: how should a space hold the body that
+                inhabits it?
+              </p>
+            </div>
+
+            <div className="mt-10 flex items-center gap-8 text-xs uppercase tracking-[0.25em]">
+              <a
+                href="#contact"
+                data-testid="about-contact-link"
+                className="inline-flex items-center gap-2 hover:opacity-60 transition-opacity"
+              >
+                Get in touch
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </a>
+              <span className="text-[#8A8A85]">Milano · IT</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* SKILLS */}
       <section
         id="skills"

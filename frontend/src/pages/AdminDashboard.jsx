@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Plus, Edit3, Trash2, LogOut, Upload, FileText, Image as ImgIcon } from "lucide-react";
+import { Plus, Edit3, Trash2, LogOut, Upload, FileText, Image as ImgIcon, X } from "lucide-react";
 import http, { resolveUrl } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { toast } from "sonner";
@@ -15,6 +15,7 @@ export default function AdminDashboard() {
   const [contact, setContact] = useState(null);
   const [portfolioFile, setPortfolioFile] = useState(null);
   const [uploadingPortfolio, setUploadingPortfolio] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
 
   useEffect(() => {
     if (ready && !user) navigate("/admin/login");
@@ -55,6 +56,39 @@ export default function AdminDashboard() {
       toast.success("Contact updated.");
     } catch {
       toast.error("Save failed.");
+    }
+  };
+
+  const onPhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingPhoto(true);
+    try {
+      const fd = new FormData();
+      fd.append("file", file);
+      const { data } = await http.post("/upload", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      const updated = { ...contact, photo_url: data.url };
+      await http.put("/contact", { ...updated, skills: updated.skills || [] });
+      setContact(updated);
+      toast.success("Photo updated.");
+    } catch {
+      toast.error("Upload failed.");
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const onPhotoRemove = async () => {
+    if (!contact) return;
+    try {
+      const updated = { ...contact, photo_url: "" };
+      await http.put("/contact", { ...updated, skills: updated.skills || [] });
+      setContact(updated);
+      toast.success("Photo removed.");
+    } catch {
+      toast.error("Remove failed.");
     }
   };
 
@@ -180,6 +214,67 @@ export default function AdminDashboard() {
         {tab === "contact" && contact && (
           <div className="max-w-3xl">
             <h1 className="font-display text-4xl mb-10">Contact & Bio</h1>
+
+            {/* Portrait uploader */}
+            <div className="mb-12">
+              <label className="block text-xs uppercase tracking-[0.22em] text-[#5C5C58] mb-3">
+                Architect Portrait
+              </label>
+              <div className="flex gap-6 items-start">
+                <div
+                  data-testid="contact-photo-preview"
+                  className="relative w-40 h-52 bg-[#EAEAE6] border border-[#E5E5E0] overflow-hidden flex-shrink-0"
+                >
+                  {contact.photo_url ? (
+                    <img
+                      src={resolveUrl(contact.photo_url)}
+                      alt="Architect portrait"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="absolute inset-0 flex items-center justify-center text-[10px] uppercase tracking-[0.22em] text-[#8A8A85] text-center px-4">
+                      No photo
+                    </div>
+                  )}
+                </div>
+                <div className="pt-1">
+                  <p className="text-sm text-[#5C5C58] mb-4 max-w-xs leading-relaxed">
+                    A vertical portrait works best (3:4 or 4:5). It appears in the editorial
+                    About section on the home page.
+                  </p>
+                  <div className="flex gap-3">
+                    <label
+                      data-testid="contact-photo-upload-label"
+                      className="cursor-pointer inline-flex items-center gap-2 bg-[#161615] text-[#F7F7F5] px-5 py-2.5 text-xs uppercase tracking-[0.22em] hover:bg-[#333]"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      {uploadingPhoto
+                        ? "Uploading..."
+                        : contact.photo_url
+                        ? "Replace Photo"
+                        : "Upload Photo"}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={onPhotoUpload}
+                        data-testid="contact-photo-upload-input"
+                      />
+                    </label>
+                    {contact.photo_url && (
+                      <button
+                        data-testid="contact-photo-remove-btn"
+                        onClick={onPhotoRemove}
+                        className="inline-flex items-center gap-2 border border-[#E5E5E0] px-5 py-2.5 text-xs uppercase tracking-[0.22em] hover:border-red-600 hover:text-red-600"
+                      >
+                        <X className="w-3.5 h-3.5" /> Remove
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+
             <div className="space-y-6">
               {[
                 ["architect_name", "Architect Name"],

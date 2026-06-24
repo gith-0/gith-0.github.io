@@ -1,0 +1,38 @@
+{
+  "summary": "Full-stack verification of the new Architect Portrait feature. Backend: 16/16 pytest cases pass after adding photo_url assertions and a dedicated PUT/GET roundtrip test (set '/uploads/test.jpg' -> GET returns same -> clear -> GET returns ''). PUT /api/contact correctly requires admin auth (401 without token). POST /api/upload works for JPG and returns {kind:'image', url:'/uploads/<hash>.jpg'}; uploaded file is reachable at the public URL. Frontend: Home renders new About section between Projects and Skills with data-testid='about-section'. Initial (no photo_url) state shows the italic Playfair 'AM' initials placeholder inside the 4:5 portrait frame (verified — about-photo contains 0 <img> and text 'AM'). Architect name displays in two lines — 'Alessandro' (dark) and 'Moretti' (italic gray). Title 'Architect & Spatial Designer', intro paragraph, secondary paragraph, 'Get in touch' link (data-testid='about-contact-link', href='#contact') and 'Milano · IT' marker all render (confirmed via screenshot and DOM inspection). All existing Home testids still work: hero-section, hero-overline, hero-view-projects-btn, projects-section, 6x project-card-{id}, skills-section, skill-0..skill-11, contact-section, contact-email/phone/instagram/linkedin/behance, site-navbar. Admin → Contact & Bio tab: Portrait uploader present with data-testid='contact-photo-preview' and data-testid='contact-photo-upload-label'. Upload via contact-photo-upload-input — preview <img> renders with /uploads/<hash>.jpg src and contact-photo-remove-btn appears. After upload, Home About section shows the uploaded image (about-photo contains 1 <img> with /uploads/ src; no longer shows AM). Clicking Remove in admin clears photo_url on the server (verified via GET /api/contact) and Home falls back to the 'AM' italic placeholder. No real console errors (only expected 401 from /api/auth/me probe on unauthenticated routes).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/contact", "issue": "Legacy contact docs created before photo_url was added to ContactModel do NOT get the field backfilled by get_contact() — it just pops _id and returns the raw doc. First-time GET against a pre-existing singleton returns no 'photo_url' key. Frontend tolerates this (treats missing as empty string), but a strict consumer would break. Trivial fix: in get_contact(), merge ContactModel().model_dump() with the stored doc so all schema-default fields are always present. Reproduced once, then resolved itself after the first PUT /api/contact roundtrip persisted photo_url=''."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Minor) In backend get_contact(), merge ContactModel defaults with the stored doc so newly added fields like photo_url are always returned for legacy singletons — defensive against future schema additions."
+  ],
+  "critical_code_review_comments": [
+    "Home.jsx About section initials placeholder uses split(' ').map(w => w[0]).slice(0,2) — works for 'Alessandro Moretti' -> 'AM' but for a single-word architect_name it yields a 1-letter initial; acceptable, no action needed.",
+    "AdminDashboard.jsx onPhotoUpload auto-saves the contact (PUT /api/contact) right after upload, but if PUT fails silently the local preview will still show the new src. Consider a try/catch around the PUT and a toast on failure (currently fine in happy path).",
+    "Home.jsx resolveUrl(contact.photo_url) correctly prefixes relative /uploads/ paths with REACT_APP_BACKEND_URL — verified the rendered <img src> on Home uses the full absolute URL after upload.",
+    "Backend get_contact() does not backfill new schema fields (photo_url) into legacy singleton docs — see backend minor issue above.",
+    "AdminDashboard tab labels are full text 'Contact & Bio' / 'Portfolio File' / 'Projects' (plain buttons, no role='tab'). Tests must use exact text to avoid matching multiple buttons."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py — added photo_url key/type assertion in test_contact_singleton; added test_contact_photo_url_roundtrip (PUT /api/contact with photo_url -> GET verifies persistence -> clear -> restore)."
+  ],
+  "success_rate": {"backend": "100% (16/16 pytest)", "frontend": "100% (all review-request items verified)"},
+  "test_credentials": "admin@studio.com / studio2026 (verified working — login reaches /admin)",
+  "seed_data_creation": "Test uploads created /uploads/657e1758291f495e96f02d4089e25098.jpg and /uploads/4b909363f325420dbc245f7d3a0af6fc.jpg as transient portrait uploads. The contact singleton was cleaned up at end of testing — photo_url is now '' (placeholder state restored on Home).",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration_5 verified the new Architect Portrait feature end-to-end. Backend ContactModel.photo_url roundtrip works (test_contact_photo_url_roundtrip). Frontend About section testids: about-section, about-photo, about-contact-link. Admin Portrait uploader testids: contact-photo-preview, contact-photo-upload-label, contact-photo-upload-input, contact-photo-remove-btn. Note that admin tabs are plain <button> elements with exact text — use 'button:has-text(\"Contact & Bio\")' specifically (the substring 'Contact' alone is unsafe). One minor backend gap: GET /api/contact does not backfill new ContactModel default fields for legacy docs; after the first PUT the field is persisted. Contact singleton is currently in clean state (photo_url=''), Home shows AM placeholder.",
+  "rca of the issue": "Minor backend gap (GET /api/contact missing photo_url for legacy docs): root cause is get_contact() returns the stored Mongo doc as-is (only _id popped) instead of merging it onto ContactModel().model_dump() defaults. Reproduction: ensure a contact doc was created before adding photo_url to the schema, then GET /api/contact — key is absent. Mitigation: change to `default = ContactModel().model_dump(); default.update({k:v for k,v in doc.items() if k != '_id'}); return default` in get_contact()."
+}

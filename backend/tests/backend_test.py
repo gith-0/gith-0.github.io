@@ -73,9 +73,10 @@ class TestPublic:
         r = s.get(f"{API}/contact")
         assert r.status_code == 200
         d = r.json()
-        for k in ["architect_name", "email", "phone", "instagram", "linkedin", "behance", "skills"]:
-            assert k in d
+        for k in ["architect_name", "email", "phone", "instagram", "linkedin", "behance", "skills", "photo_url"]:
+            assert k in d, f"Missing key {k} in contact response"
         assert isinstance(d["skills"], list)
+        assert isinstance(d["photo_url"], str)
 
     def test_portfolio_file(self, s):
         r = s.get(f"{API}/portfolio-file")
@@ -195,3 +196,30 @@ class TestSingletons:
         g = s.get(f"{API}/portfolio-file").json()
         assert g["url"] == "/uploads/test_pf.pdf"
         assert g["name"] == "TEST_portfolio.pdf"
+
+    def test_contact_photo_url_roundtrip(self, auth_headers, s):
+        """PUT /api/contact with photo_url persists and is returned by GET."""
+        current = s.get(f"{API}/contact").json()
+        current.pop("_id", None)
+        original_photo = current.get("photo_url", "")
+
+        # Set photo_url
+        payload = {**current, "photo_url": "/uploads/test.jpg"}
+        r = requests.put(f"{API}/contact", json=payload, headers=auth_headers)
+        assert r.status_code == 200, r.text
+        assert r.json().get("photo_url") == "/uploads/test.jpg"
+
+        # GET verifies persistence
+        g = s.get(f"{API}/contact").json()
+        assert g.get("photo_url") == "/uploads/test.jpg"
+
+        # Clear it (and verify empty roundtrip too)
+        payload["photo_url"] = ""
+        r2 = requests.put(f"{API}/contact", json=payload, headers=auth_headers)
+        assert r2.status_code == 200
+        g2 = s.get(f"{API}/contact").json()
+        assert g2.get("photo_url") == ""
+
+        # Restore original
+        payload["photo_url"] = original_photo
+        requests.put(f"{API}/contact", json=payload, headers=auth_headers)

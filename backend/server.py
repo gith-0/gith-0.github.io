@@ -91,6 +91,7 @@ class ContactModel(BaseModel):
     )
     email: str = "studio@moretti.archi"
     phone: str = "+39 02 4815 0322"
+    photo_url: str = ""
     instagram: str = "https://instagram.com/"
     linkedin: str = "https://linkedin.com/"
     behance: str = "https://behance.net/"
