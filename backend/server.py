@@ -228,13 +228,13 @@ async def delete_project(project_id: str, admin=Depends(get_current_admin)):
 # ---------------------- Contact ----------------------
 @api.get("/contact")
 async def get_contact():
+    defaults = ContactModel().model_dump()
     doc = await db.singletons.find_one({"_id": "contact"})
     if not doc:
-        default = ContactModel().model_dump()
-        await db.singletons.insert_one({"_id": "contact", **default})
-        return default
+        await db.singletons.insert_one({"_id": "contact", **defaults})
+        return defaults
     doc.pop("_id", None)
-    return doc
+    return {**defaults, **doc}
 
 @api.put("/contact")
 async def update_contact(body: ContactModel, admin=Depends(get_current_admin)):
