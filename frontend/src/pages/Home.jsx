@@ -178,7 +178,13 @@ export default function Home() {
             </p>
           </div>
           <div className="col-span-12 md:col-span-7">
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-y-2">
+            <ul
+              className="grid grid-cols-1 sm:grid-cols-2 sm:gap-x-12"
+              style={{
+                gridAutoFlow: skills.length > 1 ? "column" : "row",
+                gridTemplateRows: `repeat(${Math.ceil(skills.length / 2)}, minmax(0, 1fr))`,
+              }}
+            >
               {skills.map((s, i) => (
                 <motion.li
                   key={s}
@@ -187,10 +193,12 @@ export default function Home() {
                   viewport={{ once: true }}
                   transition={{ duration: 0.6, delay: i * 0.04 }}
                   data-testid={`skill-${i}`}
-                  className="border-t border-[#161615]/15 py-5 flex items-baseline justify-between gap-4"
+                  className="group border-t border-[#161615]/20 py-5 flex items-baseline justify-between gap-4"
                 >
-                  <span className="font-display text-2xl md:text-3xl">{s}</span>
-                  <span className="font-mono text-xs text-[#5C5C58]">
+                  <span className="font-display text-2xl md:text-3xl tracking-tight text-[#161615] transition-colors duration-300 group-hover:text-[#5C5C58]">
+                    {s}
+                  </span>
+                  <span className="font-display italic text-lg text-[#161615]/45">
                     {String(i + 1).padStart(2, "0")}
                   </span>
                 </motion.li>
