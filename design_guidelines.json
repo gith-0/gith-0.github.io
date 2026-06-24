@@ -1,0 +1,132 @@
+{
+  "project_name": "Premium Architectural Portfolio",
+  "theme": "light",
+  "archetype": "4 (Swiss & High-Contrast) - Editorial Variant",
+  "design_philosophy": "Godly minimalist architecture studio portfolio. Whitespace as active design. Image dominance over UI. Editorial typography with massive headings and refined paragraphs. Monochrome off-white and charcoal palette. Content-driven tension.",
+  "colors": {
+    "background": {
+      "default": "#F7F7F5",
+      "alt": "#EAEAE6",
+      "inverse": "#161615"
+    },
+    "text": {
+      "primary": "#161615",
+      "secondary": "#5C5C58",
+      "inverse": "#F7F7F5",
+      "accent": "#8A8A85"
+    },
+    "border": {
+      "subtle": "#E5E5E0",
+      "strong": "#161615"
+    },
+    "surface": {
+      "glass": "bg-white/70 backdrop-blur-xl border border-white/20",
+      "solid": "bg-[#F7F7F5]"
+    }
+  },
+  "typography": {
+    "font_families": {
+      "heading": "Playfair Display, serif",
+      "body": "Outfit, sans-serif",
+      "mono": "JetBrains Mono, monospace"
+    },
+    "scales": {
+      "h1": "text-5xl md:text-6xl lg:text-[5.5rem] leading-[0.9] tracking-tighter font-medium",
+      "h2": "text-4xl sm:text-5xl lg:text-6xl leading-[1] tracking-tight font-medium",
+      "h3": "text-2xl sm:text-3xl leading-tight font-normal",
+      "h4": "text-lg sm:text-xl leading-snug font-medium",
+      "body": "text-base leading-relaxed tracking-normal font-light",
+      "overline": "text-xs uppercase tracking-[0.2em] font-semibold text-secondary"
+    },
+    "rules": {
+      "anti_default": "Never use Inter. Use Playfair Display for dramatic editorial headers, Outfit for clean utility and readable body.",
+      "alignment": "Avoid center alignment. Left-align heavily. Create tension via asymmetrical grids."
+    }
+  },
+  "spacing_and_layout": {
+    "philosophy": "Generous Spacing Philosophy. Use 2-3x more spacing. Elements must have room to breathe.",
+    "scale": {
+      "section_padding": "py-24 md:py-32",
+      "container_padding": "px-6 md:px-12 lg:px-24",
+      "gap_large": "gap-16 md:gap-24",
+      "gap_medium": "gap-8 md:gap-12",
+      "gap_small": "gap-4"
+    },
+    "grid_modes": {
+      "projects_grid": "MODE A: The Tetris Grid. grid-cols-1 md:grid-cols-12 gap-8 md:gap-16. Span logic: Mix col-span-8 row-span-2 (Heroes), col-span-4 (Squares). Never fill 100% of grid perfectly. Leave empty columns."
+    }
+  },
+  "components": {
+    "hero": {
+      "layout": "Full-bleed or massive inset image. If overlay is used, strictly bg-black/30 max. Alternatively, place text outside the image for a cleaner editorial look.",
+      "typography": "Huge Playfair Display heading, overlapping the image or aligned strictly to the bottom left."
+    },
+    "buttons": {
+      "style": "Minimalist. No rounded pills. Sharp corners (rounded-none).",
+      "primary": "bg-[#161615] text-[#F7F7F5] hover:bg-[#333333] transition-colors duration-300 px-8 py-4 text-sm tracking-[0.1em] uppercase",
+      "outline": "border border-[#161615] text-[#161615] hover:bg-[#161615] hover:text-[#F7F7F5] transition-colors duration-300 px-8 py-4 text-sm tracking-[0.1em] uppercase"
+    },
+    "cards_projects": {
+      "style": "Cardless. Just the image, title, and category. No borders, no backgrounds on the text.",
+      "image": "overflow-hidden aspect-[4/5] or aspect-video.",
+      "hover": "Image scales up slightly (scale-105) with 0.6s ease-out transition. Text translates slightly or fades in."
+    },
+    "navigation": {
+      "style": "Crystal Glass or Invisible until scroll. Logo text on left, links on right. Extremely minimal."
+    },
+    "forms_cms": {
+      "style": "Shadcn components heavily customized to match the stark, square, high-contrast aesthetic. Focus states should be sharp black rings (ring-1 ring-[#161615])."
+    }
+  },
+  "motion": {
+    "scrolling": "Lenis smooth scrolling is MANDATORY. Momentum adds weight to the editorial feel.",
+    "entrances": "Staggered fade-up for grid items. Use framer-motion.",
+    "hover": "Slow, deliberate transitions. transform 0.6s cubic-bezier(0.16, 1, 0.3, 1)."
+  },
+  "media": {
+    "image_urls": [
+      {
+        "category": "hero",
+        "url": "https://images.unsplash.com/photo-1614595737476-42487331b8a1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwYXJjaGl0ZWN0dXJlJTIwZXh0ZXJpb3J8ZW58MHx8fHwxNzgyMzEwMjA3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Gray concrete building under blue sky. Perfect for the main hero section full-bleed background."
+      },
+      {
+        "category": "project_exterior_1",
+        "url": "https://images.unsplash.com/photo-1523217582562-09d0def993a6?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwyfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwYXJjaGl0ZWN0dXJlJTIwZXh0ZXJpb3J8ZW58MHx8fHwxNzgyMzEwMjA3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "White concrete house near green tree. Good for project thumbnail."
+      },
+      {
+        "category": "project_exterior_2",
+        "url": "https://images.unsplash.com/photo-1453586857165-eb78d44460ca?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzNDR8MHwxfHNlYXJjaHwzfHxtb2Rlcm4lMjBtaW5pbWFsaXN0JTIwYXJjaGl0ZWN0dXJlJTIwZXh0ZXJpb3J8ZW58MHx8fHwxNzgyMzEwMjA3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Low angle photography of storey house. Good for project thumbnail."
+      },
+      {
+        "category": "project_interior_1",
+        "url": "https://images.unsplash.com/photo-1682184805271-11671b7ecf4c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1Mjh8MHwxfHNlYXJjaHwzfHxpbnRlcmlvciUyMGFyY2hpdGVjdHVyZSUyMGx1eHVyeSUyMG1pbmltYWx8ZW58MHx8fHwxNzgyMzEwMjA3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Modern living room with a large window. Use for Project Detail Page hero or gallery."
+      },
+      {
+        "category": "project_interior_2",
+        "url": "https://images.pexels.com/photos/12441654/pexels-photo-12441654.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+        "description": "Contemporary open-plan living area. Use for Project Detail gallery."
+      },
+      {
+        "category": "background_texture",
+        "url": "https://images.unsplash.com/photo-1579492450119-80542d516179?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1ODR8MHwxfHNlYXJjaHwyfHxhcmNoaXRlY3R1cmFsJTIwYWJzdHJhY3QlMjBjb25jcmV0ZSUyMHRleHR1cmV8ZW58MHx8fHwxNzgyMzEwMjA3fDA&ixlib=rb-4.1.0&q=85",
+        "description": "Concrete texture. Can be used for subtle background overlays or footer backgrounds."
+      }
+    ]
+  },
+  "testing": {
+    "attributes": "All interactive and key informational elements MUST include a data-testid attribute in kebab-case."
+  },
+  "instructions_to_main_agent": [
+    "Install required dependencies: framer-motion, @studio-freight/lenis, lucide-react, @radix-ui/react-dialog (for CMS forms if needed).",
+    "DO NOT use generic sans-serif for headings. Import and use 'Playfair Display' from Google Fonts for H1/H2, and 'Outfit' for body.",
+    "Implement the 'Tetris Grid' for the projects section on the home page. Make it asymmetrical.",
+    "Follow the generous spacing guidelines. Do not crowd elements.",
+    "Use the exact color codes provided for the off-white + charcoal aesthetic.",
+    "Apply 'data-testid' to all buttons, links, and forms.",
+    "For the hero section, use the provided hero image url with a bg-black/30 overlay max, or a clean layout where text is clearly visible."
+  ]
+}
