@@ -76,11 +76,13 @@ export default function ProjectDetail() {
         data-testid="project-hero"
         className="relative h-[100svh] w-full overflow-hidden"
       >
-        <img
-          src={resolveUrl(project.hero_image) || resolveUrl(project.thumbnail)}
-          alt={project.title}
-          className="absolute inset-0 w-full h-full object-cover"
-        />
+        {(project.hero_image || project.thumbnail) && (
+          <img
+            src={resolveUrl(project.hero_image) || resolveUrl(project.thumbnail)}
+            alt={project.title}
+            className="absolute inset-0 w-full h-full object-cover"
+          />
+        )}
         <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/60" />
         <div className="relative z-10 h-full px-6 md:px-12 lg:px-24 pt-32 pb-14 flex flex-col justify-between text-[#F7F7F5]">
           <Link
@@ -182,12 +184,12 @@ export default function ProjectDetail() {
                   {caption && (
                     <p
                       data-testid={`gallery-caption-${i}`}
-                      className="mt-4 text-[11px] uppercase tracking-[0.28em] text-[#5C5C58] max-w-xl leading-relaxed"
+                      className="mt-4 text-[11px] uppercase tracking-[0.28em] text-[#5C5C58] max-w-xl leading-relaxed flex gap-3"
                     >
-                      <span className="text-[#161615]/40 mr-3">
+                      <span className="text-[#161615]/40 shrink-0">
                         {String(i + 1).padStart(2, "0")}
                       </span>
-                      {caption}
+                      <span>{caption}</span>
                     </p>
                   )}
                 </motion.div>

@@ -129,11 +129,13 @@ export default function Home() {
                   className="group block"
                 >
                   <div className={`relative overflow-hidden ${aspect} bg-[#EAEAE6]`}>
-                    <img
-                      src={resolveUrl(p.thumbnail) || resolveUrl(p.hero_image)}
-                      alt={p.title}
-                      className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
-                    />
+                    {(p.thumbnail || p.hero_image) && (
+                      <img
+                        src={resolveUrl(p.thumbnail) || resolveUrl(p.hero_image)}
+                        alt={p.title}
+                        className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.05]"
+                      />
+                    )}
                   </div>
                   <div className="flex items-start justify-between mt-6 gap-6">
                     <div>
