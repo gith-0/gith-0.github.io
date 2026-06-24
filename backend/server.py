@@ -301,11 +301,15 @@ async def upload_file(file: UploadFile = File(...), admin=Depends(get_current_ad
     async with aiofiles.open(dest, "wb") as f:
         while chunk := await file.read(1024 * 1024):
             await f.write(chunk)
-    return {"url": f"/uploads/{new_name}", "name": name, "kind": kind}
+    return {"url": f"/api/uploads/{new_name}", "name": name, "kind": kind}
 
 # ---------------------- Mount ----------------------
 app.include_router(api)
-app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+# Mount under /api so the platform ingress (which only routes /api/* to the
+# backend) reaches static uploads on production. Legacy /uploads/* is kept as
+# a fallback for previously-deployed paths in dev environments.
+app.mount("/api/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads")
+app.mount("/uploads", StaticFiles(directory=str(UPLOAD_DIR)), name="uploads_legacy")
 
 app.add_middleware(
     CORSMiddleware,
@@ -490,6 +494,64 @@ async def on_startup():
         for p in SAMPLE_PROJECTS:
             await db.projects.insert_one({**p, "created_at": now})
         logger.info("Seeded sample projects")
+
+    # Migrate legacy /uploads/ paths -> /api/uploads/ so the ingress reaches them.
+    await migrate_upload_paths()
+
+
+def _rewrite_upload_path(v: str) -> str:
+    if isinstance(v, str) and v.startswith("/uploads/"):
+        return "/api" + v
+    return v
+
+
+async def migrate_upload_paths():
+    # Projects
+    async for proj in db.projects.find({}):
+        update = {}
+        for field in ("hero_image", "thumbnail", "video_url", "pdf_url"):
+            v = proj.get(field, "")
+            if isinstance(v, str) and v.startswith("/uploads/"):
+                update[field] = _rewrite_upload_path(v)
+        gallery = proj.get("gallery", []) or []
+        new_gallery = []
+        gallery_dirty = False
+        for g in gallery:
+            if isinstance(g, str):
+                rewritten = _rewrite_upload_path(g)
+                new_gallery.append({"url": rewritten, "caption": ""})
+                gallery_dirty = True
+            elif isinstance(g, dict):
+                url = g.get("url", "")
+                cap = g.get("caption", "")
+                new_url = _rewrite_upload_path(url)
+                if new_url != url:
+                    gallery_dirty = True
+                new_gallery.append({"url": new_url, "caption": cap})
+        if gallery_dirty:
+            update["gallery"] = new_gallery
+        if update:
+            await db.projects.update_one({"_id": proj["_id"]}, {"$set": update})
+
+    # Contact photo_url
+    contact = await db.singletons.find_one({"_id": "contact"})
+    if contact:
+        photo = contact.get("photo_url", "")
+        if isinstance(photo, str) and photo.startswith("/uploads/"):
+            await db.singletons.update_one(
+                {"_id": "contact"},
+                {"$set": {"photo_url": "/api" + photo}},
+            )
+
+    # Portfolio file
+    pf = await db.singletons.find_one({"_id": "portfolio_file"})
+    if pf:
+        u = pf.get("url", "")
+        if isinstance(u, str) and u.startswith("/uploads/"):
+            await db.singletons.update_one(
+                {"_id": "portfolio_file"},
+                {"$set": {"url": "/api" + u}},
+            )
 
 @app.on_event("shutdown")
 async def on_shutdown():

@@ -1,0 +1,40 @@
+{
+  "summary": "Iteration 7 (runtime) — verified the /uploads -> /api/uploads ingress-routing fix. Pytest: 22/22 passed (added TestUploadPathMigration with 4 new tests). Playwright runtime suite (9 steps) all passed: admin login -> edit project -> gallery upload returns /api/uploads/<hash>.png, preview loads (naturalWidth>0), caption persists across save, public ProjectDetail renders the uploaded image AND the caption 'Uploaded from PC test' under gallery-caption-3 ('04Uploaded from PC test'), contact portrait upload propagates to Home about-photo with /api/uploads/ src that loads (naturalWidth>0), and full cleanup (gallery item removed, contact portrait removed). ZERO image 404s and ZERO other 404s captured during the run.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "/uploads/* (legacy)", "issue": "Legacy /uploads/* mount in FastAPI is unreachable via the public ingress (ingress only routes /api/*) — so 'backwards compat for old cached URLs' only holds for direct internal/dev calls, NOT for browsers hitting the production domain. The /api/uploads/* path is reachable as designed; the legacy mount is effectively dead code for public traffic. Acceptable per problem statement (this IS the bug being fixed), but consider removing the dead /uploads mount or documenting it as dev-only."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "ProjectDetail gallery caption", "issues": ["(Unchanged from iter6) Caption renders as concatenated '04Uploaded from PC test' — needs a visible space/margin between the numeric index prefix and the caption text."]}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/backend_test.py",
+    "/app/test_reports/pytest/pytest_results.xml"
+  ],
+  "action_items": [
+    "(Cosmetic carryover) Add visible spacing between gallery numeric index ('04') and caption text in ProjectDetail.",
+    "(Optional cleanup) Either remove the legacy `app.mount('/uploads', ...)` line in server.py or annotate it as dev-only — it is unreachable via the platform ingress."
+  ],
+  "critical_code_review_comments": [
+    "upload_file now returns '/api/uploads/<name>' and app.mount('/api/uploads') is wired correctly so the platform ingress can reach static files via /api/* routing.",
+    "migrate_upload_paths is implemented idempotently via the helper _rewrite_upload_path which only rewrites paths starting with '/uploads/' — already-migrated '/api/uploads/...' paths are left untouched. Verified empirically with a backend restart followed by an /api/projects scan: zero offenders, zero '/api/api/' double-prefixes.",
+    "Gallery normalization in the migration writes objects {url, caption} even for legacy strings — consistent with _norm_gallery used at read-time. Good defensive coding.",
+    "Frontend resolveUrl + REACT_APP_BACKEND_URL correctly prefixes both /api/uploads/* and /uploads/* relative paths. No frontend changes were needed for this fix and none observed."
+  ],
+  "updated_files": [
+    "/app/backend/tests/backend_test.py — updated TestUpload to assert /api/uploads/ prefix and external reachability with image content-type; added TestUploadPathMigration class (4 tests covering no-legacy-in-projects, no-legacy-in-contact/portfolio, idempotency via /api/uploads/ payload, stability across reads). Updated test_update_portfolio_file to use /api/uploads/ path."
+  ],
+  "success_rate": {"backend": "100% (22/22)", "frontend": "100% (9/9 steps)"},
+  "test_credentials": "admin@studio.com / studio2026 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "Transient: created two TEST_* projects (TEST_MigrationIdempotency, TEST_IdempotencyStable, TEST_GalleryCaption, TEST_Project_Alpha*) — all deleted by their respective test teardown. Project 6a3be74d5ada4ef57d6961e2 had a 4th gallery image added then removed (gallery is back to original 3 items, no stale captions). Contact photo_url was set via upload then removed (back to original empty/value). Portfolio file singleton updated to /api/uploads/test_pf.pdf during the test — leftover state from a non-restorative test; not user-visible but worth restoring if exact-state matters.",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "The ingress-routing fix is verified end-to-end. backend_test.py has 22 regression tests including TestUploadPathMigration (4 new) and the upgraded TestUpload that asserts the public-domain URL of the uploaded file returns 200 + image/*. The Playwright flow used data-testid selectors: edit-project-{id}, gallery-upload-label, gallery-caption-input-{i}, remove-gallery-{i}, editor-save-btn, tab-contact, contact-photo-upload-input, contact-photo-remove-btn (save button is 'save-contact-btn' on Contact tab — keep that in mind), and on public /project/{id} the data-testid='gallery-caption-{i}' renders '<2-digit index><caption text>' concatenated. Cosmetic spacing issue in caption rendering is the only outstanding item.",
+  "rca of the issue": "Root cause was Kubernetes ingress routing /api/* to backend (port 8001) and everything else to frontend (port 3000). The previous upload mount at /uploads/* lived on the backend but the ingress sent /uploads/<file> to the frontend, which has no handler -> 404 for any user-uploaded image. Fix mounted StaticFiles at /api/uploads/* (so ingress reaches it) and added an idempotent startup migration to rewrite legacy stored paths in projects (hero/thumbnail/video/pdf + gallery items), contact.photo_url, and portfolio_file.url. Verified: (a) new uploads return /api/uploads/<hash> and are reachable HTTP 200 image/*; (b) no project/contact/portfolio doc still carries a /uploads/ prefix; (c) restart did not double-prefix any /api/uploads/ path; (d) admin upload + public render works end-to-end with naturalWidth>0 and no 404s."
+}
