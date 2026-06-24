@@ -189,6 +189,7 @@ export default function ProjectDetail() {
                       <span className="text-[#161615]/40 shrink-0">
                         {String(i + 1).padStart(2, "0")}
                       </span>
+                      <span className="text-[#161615]/40 shrink-0">—</span>
                       <span>{caption}</span>
                     </p>
                   )}
