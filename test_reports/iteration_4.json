@@ -1,0 +1,25 @@
+{
+  "summary": "Frontend-only verification of the REVERTED full-bleed hero Home page. All 8 review-request items pass. Hero section renders full-screen architectural image with dark gradient. Hero overline reads 'Architecture · Interior · Research — Since 2011'. H1 displays 'Alessandro Moretti' as massive heading. Title + intro line renders ('Architect & Spatial Designer — Crafting spaces of quiet precision...'). View Projects CTA present and labelled. Featured Work caption shows 'Featured Work — Casa Della Luce' / 'Lake Como, Italy'. projects-section renders 6 cards (project-card-{id}). Skills section column-major ordering is preserved: left col 0..5 (01..06) at x=843 (y increasing 6155→6545), right col 6..11 (07..12) at x=1357 — top-to-bottom in both columns. Contact section heading 'Let's build something quiet.' with all five contact testids (email mailto, phone, instagram, linkedin, behance). Navbar nav-logo computed color is white rgb(247,247,245) at top of home (transparent bg) and transitions to dark rgb(22,22,21) after scrolling > 32px. Home → click first project card → /project/{id} loads (no console errors) → 'All Projects' navigates back to Home. Admin: /admin redirects to /admin/login; logging in with admin@studio.com / studio2026 reaches /admin dashboard. Manifesto pull-quote and Detail Strip from iteration_3 are confirmed REMOVED — Home now matches end-of-iteration_2 layout.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Home.jsx now ~251 lines (down from 377 in iteration_3) — back to a single-file but reasonable; consider splitting hero/projects/skills/contact into components if any further growth occurs.",
+    "Skills column-major logic uses inline style with gridAutoFlow:'column' + gridTemplateRows:repeat(ceil(n/2)) — works perfectly for the current 12 skills but assumes an even-ish count and the sm: breakpoint. For odd counts the last cell in column 2 will be empty; acceptable edge case but worth noting.",
+    "Hero CTA scrolls via document.getElementById('work')?.scrollIntoView — relies on a DOM id rather than React ref; fine here but couples behavior to specific markup. No action needed.",
+    "Contact heading uses a curly apostrophe (’) in 'Let’s build' which matches the design but a strict text-equality test for an ASCII apostrophe would fail; tests/specs should be aware. (Verified via DOM textContent — present.)",
+    "Console shows two 401 responses from /api/auth/me on unauthenticated routes — expected probe; not real errors. Same behavior as iteration_3."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "N/A (skipped per request)", "frontend": "100%"},
+  "test_credentials": "admin@studio.com / studio2026 (verified working — reaches /admin)",
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Iteration_4 verified the Home.jsx revert to the iteration_2 full-bleed hero design. Confirmed Manifesto pull-quote section and Detail Strip from iteration_3 are removed. Preserved data-testids: hero-section, hero-overline, hero-view-projects-btn, projects-section, project-card-{id} (6 cards), skills-section, skill-0..skill-11, contact-section, contact-email/phone/instagram/linkedin/behance, site-navbar, nav-logo, nav-work, nav-skills, nav-contact, login-email-input/password-input/submit-btn. Navbar color logic is now onHome-based: white text on / when scrollY<=32, dark otherwise (and dark on all non-home routes). Skills column-major fix (left 01-06 top-to-bottom, right 07-12 top-to-bottom) confirmed intact. Backend untouched."
+}
