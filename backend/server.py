@@ -17,7 +17,7 @@ from fastapi import FastAPI, APIRouter, HTTPException, Depends, Request, Respons
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
-from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, EmailStr
+from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, EmailStr, field_validator
 from bson import ObjectId
 
 # ---------------------- DB ----------------------
@@ -62,6 +62,20 @@ class UserOut(BaseModel):
     email: str
     role: str
 
+class GalleryItem(BaseModel):
+    url: str
+    caption: str = ""
+
+
+def _norm_gallery(items):
+    out = []
+    for it in (items or []):
+        if isinstance(it, str):
+            out.append({"url": it, "caption": ""})
+        elif isinstance(it, dict):
+            out.append({"url": it.get("url", ""), "caption": it.get("caption", "")})
+    return out
+
 class ProjectBase(BaseModel):
     title: str
     category: str
@@ -72,11 +86,16 @@ class ProjectBase(BaseModel):
     concept: Optional[str] = ""
     hero_image: Optional[str] = ""
     thumbnail: Optional[str] = ""
-    gallery: List[str] = Field(default_factory=list)
+    gallery: List[GalleryItem] = Field(default_factory=list)
     video_url: Optional[str] = ""
     pdf_url: Optional[str] = ""
     span: Optional[str] = "small"  # "large" | "small" controls grid emphasis
     order: int = 0
+
+    @field_validator("gallery", mode="before")
+    @classmethod
+    def _coerce_gallery(cls, v):
+        return _norm_gallery(v)
 
 class ProjectOut(ProjectBase):
     id: str
@@ -169,7 +188,7 @@ def _serialize_project(p: dict) -> dict:
         "concept": p.get("concept", ""),
         "hero_image": p.get("hero_image", ""),
         "thumbnail": p.get("thumbnail", ""),
-        "gallery": p.get("gallery", []) or [],
+        "gallery": _norm_gallery(p.get("gallery", [])),
         "video_url": p.get("video_url", ""),
         "pdf_url": p.get("pdf_url", ""),
         "span": p.get("span", "small"),

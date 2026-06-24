@@ -51,22 +51,37 @@ export default function ProjectEditor({ initial, onClose, onSaved }) {
     if (!files.length) return;
     setUploading((u) => ({ ...u, gallery: true }));
     try {
-      const urls = [];
+      const items = [];
       for (const file of files) {
         const fd = new FormData();
         fd.append("file", file);
         const { data } = await http.post("/upload", fd, {
           headers: { "Content-Type": "multipart/form-data" },
         });
-        urls.push(data.url);
+        items.push({ url: data.url, caption: "" });
       }
-      setP((s) => ({ ...s, gallery: [...(s.gallery || []), ...urls] }));
-      toast.success(`${urls.length} image(s) added.`);
+      setP((s) => ({ ...s, gallery: [...(s.gallery || []), ...items] }));
+      toast.success(`${items.length} image(s) added.`);
     } catch {
       toast.error("Upload failed.");
     } finally {
       setUploading((u) => ({ ...u, gallery: false }));
     }
+  };
+
+  const updateGalleryCaption = (i, caption) => {
+    setP((s) => ({
+      ...s,
+      gallery: s.gallery.map((it, j) => {
+        if (j !== i) return it;
+        const base = typeof it === "string" ? { url: it, caption: "" } : it;
+        return { ...base, caption };
+      }),
+    }));
+  };
+
+  const removeGalleryItem = (i) => {
+    setP((s) => ({ ...s, gallery: s.gallery.filter((_, j) => j !== i) }));
   };
 
   const onSave = async () => {
@@ -191,19 +206,42 @@ export default function ProjectEditor({ initial, onClose, onSaved }) {
           {p.gallery?.length === 0 ? (
             <p className="text-sm text-[#5C5C58]">No images yet.</p>
           ) : (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {p.gallery.map((g, i) => (
-                <div key={i} className="relative aspect-[4/5] bg-[#EAEAE6] overflow-hidden group">
-                  <img src={resolveUrl(g)} alt="" className="w-full h-full object-cover" />
-                  <button
-                    data-testid={`remove-gallery-${i}`}
-                    onClick={() => setP((s) => ({ ...s, gallery: s.gallery.filter((_, j) => j !== i) }))}
-                    className="absolute top-2 right-2 bg-white/95 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {p.gallery.map((g, i) => {
+                const url = typeof g === "string" ? g : g.url;
+                const caption = typeof g === "string" ? "" : (g.caption || "");
+                return (
+                  <div key={i} className="space-y-3">
+                    <div className="relative aspect-[4/5] bg-[#EAEAE6] overflow-hidden group">
+                      <img src={resolveUrl(url)} alt="" className="w-full h-full object-cover" />
+                      <button
+                        data-testid={`remove-gallery-${i}`}
+                        onClick={() => removeGalleryItem(i)}
+                        className="absolute top-2 right-2 bg-white/95 p-1.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                        type="button"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                      <span className="absolute left-2 bottom-2 bg-[#161615]/85 text-[#F7F7F5] text-[10px] uppercase tracking-[0.22em] px-2 py-1">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                    </div>
+                    <div>
+                      <label className="block text-[10px] uppercase tracking-[0.22em] text-[#5C5C58] mb-1">
+                        Caption (optional)
+                      </label>
+                      <input
+                        data-testid={`gallery-caption-input-${i}`}
+                        type="text"
+                        value={caption}
+                        onChange={(e) => updateGalleryCaption(i, e.target.value)}
+                        placeholder="Shown below the image. Leave empty to hide."
+                        className="w-full border-b border-[#E5E5E0] bg-transparent py-2 text-sm focus:outline-none focus:border-[#161615]"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </section>

@@ -53,8 +53,16 @@ class TestPublic:
         assert len(data) >= 6, f"Expected at least 6 seeded projects, got {len(data)}"
         # Check shape
         p = data[0]
-        for k in ["id", "title", "category", "location", "year", "thumbnail", "hero_image"]:
+        for k in ["id", "title", "category", "location", "year", "thumbnail", "hero_image", "gallery"]:
             assert k in p
+        # Gallery should be normalized to list of {url, caption} for ALL projects (incl. legacy seeded ones)
+        for proj in data:
+            assert isinstance(proj["gallery"], list)
+            for item in proj["gallery"]:
+                assert isinstance(item, dict), f"Gallery item not dict in project {proj['id']}: {item}"
+                assert "url" in item and "caption" in item
+                assert isinstance(item["url"], str)
+                assert isinstance(item["caption"], str)
 
     def test_project_detail_valid(self, s):
         r = s.get(f"{API}/projects")

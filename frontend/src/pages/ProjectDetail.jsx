@@ -145,14 +145,24 @@ export default function ProjectDetail() {
         <section data-testid="gallery" className="px-6 md:px-12 lg:px-24 pb-24 md:pb-32">
           <div className="grid grid-cols-12 gap-8 md:gap-12">
             {project.gallery.map((g, i) => {
-              const layout =
+              const url = typeof g === "string" ? g : g.url;
+              const caption = typeof g === "string" ? "" : (g.caption || "");
+              const colClass =
                 i % 4 === 0
-                  ? "col-span-12 aspect-[16/9]"
+                  ? "col-span-12"
                   : i % 4 === 1
-                  ? "col-span-12 md:col-span-7 aspect-[4/3] md:mt-16"
+                  ? "col-span-12 md:col-span-7 md:mt-16"
                   : i % 4 === 2
-                  ? "col-span-12 md:col-span-5 aspect-[4/5]"
-                  : "col-span-12 md:col-span-8 md:col-start-3 aspect-[16/10]";
+                  ? "col-span-12 md:col-span-5"
+                  : "col-span-12 md:col-span-8 md:col-start-3";
+              const aspectClass =
+                i % 4 === 0
+                  ? "aspect-[16/9]"
+                  : i % 4 === 1
+                  ? "aspect-[4/3]"
+                  : i % 4 === 2
+                  ? "aspect-[4/5]"
+                  : "aspect-[16/10]";
               return (
                 <motion.div
                   key={i}
@@ -160,13 +170,26 @@ export default function ProjectDetail() {
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
                   transition={{ duration: 0.9, ease: [0.16, 1, 0.3, 1] }}
-                  className={`${layout} overflow-hidden bg-[#EAEAE6]`}
+                  className={colClass}
                 >
-                  <img
-                    src={resolveUrl(g)}
-                    alt={`${project.title} ${i + 1}`}
-                    className="w-full h-full object-cover"
-                  />
+                  <div className={`${aspectClass} overflow-hidden bg-[#EAEAE6]`}>
+                    <img
+                      src={resolveUrl(url)}
+                      alt={caption || `${project.title} ${i + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  {caption && (
+                    <p
+                      data-testid={`gallery-caption-${i}`}
+                      className="mt-4 text-[11px] uppercase tracking-[0.28em] text-[#5C5C58] max-w-xl leading-relaxed"
+                    >
+                      <span className="text-[#161615]/40 mr-3">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      {caption}
+                    </p>
+                  )}
                 </motion.div>
               );
             })}
